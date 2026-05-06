@@ -1,0 +1,288 @@
+\documentclass[11pt,a4paper,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=1.8cm,bottom=1.8cm,left=1.6cm,right=1.6cm,columnsep=0.7cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{authblk}
+
+\definecolor{bleudoc}{RGB}{31,56,100}
+\definecolor{bleuh2}{RGB}{46,117,182}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{bleudoc}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{bleuh2}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus 0.4ex minus 0.2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.8ex plus 0.3ex minus 0.2ex}{0.4ex}
+
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1em}
+\setlength{\columnsep}{0.7cm}
+
+\captionsetup[table]{font=small,labelfont=bf,skip=2pt}
+
+\setlist[itemize]{leftmargin=1.2em,topsep=2pt,itemsep=1pt,parsep=0pt}
+
+\title{\vspace{-1.6em}\color{bleudoc}\bfseries Mesure multidimensionnelle de la pauvreté au Sénégal :\\[0.1em]
+\large application de la méthode Banque mondiale (2018) à l'EHCVM 2018}
+\author{Adoumbaye MADJYAM \thanks{ISE3, ENSAE Pierre Ndiaye. Courriel : madjyamadoumbaye23@gmail.com.}}
+\date{Mai 2026}
+
+\renewcommand*{\Authsep}{, }
+\renewcommand*{\Authand}{, }
+\renewcommand*{\Authands}{, }
+
+\begin{document}
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \vspace{-1.4em}
+    
+    \vspace{0.6em}
+  \end{@twocolumnfalse}
+]
+
+\section{Introduction et cadre méthodologique}
+
+La mesure monétaire de la pauvreté, fondée sur la consommation par tête, ne capte
+qu'imparfaitement les privations subies par les ménages en matière de capital humain
+et d'accès aux services de base. En réponse à cette limite, la Banque mondiale a
+publié en 2018 une mesure multidimensionnelle (MPM) qui s'inscrit dans le cadre
+axiomatique d'Alkire et Foster~(2011). L'objectif de cet article est d'appliquer
+cette méthode aux données de l'EHCVM Sénégal 2018 afin de produire un diagnostic
+spatialement désagrégé de la pauvreté au Sénégal.
+
+\subsection{Dimensions, indicateurs et seuils de privation}
+
+La MPM repose sur trois dimensions \emph{équipondérées} (poids $1/3$ chacune) :
+(i)~le bien-être monétaire, (ii)~l'éducation et (iii)~l'accès aux infrastructures
+de base. À l'intérieur de chaque dimension, les indicateurs reçoivent un poids
+\emph{égal}, ce qui produit la structure de pondération suivante : $1/3$ pour
+l'unique indicateur monétaire ; $1/6$ pour chacun des deux indicateurs d'éducation~;
+$1/9$ pour chacun des trois indicateurs d'infrastructure. Pour chaque indicateur~$j$,
+on définit un \emph{seuil de privation} (\emph{deprivation cutoff}) qui transforme
+la variable d'origine en un indicateur binaire $d_{ij}\in\{0,1\}$ valant $1$ si le
+ménage~$i$ est privé sur la dimension~$j$, $0$ sinon (Tableau~\ref{tab:meth}).
+
+\begin{table*}[!t]
+\centering
+\caption{Dimensions, indicateurs et seuils retenus.}
+\label{tab:meth}
+\small
+\begin{tabularx}{\textwidth}{l X c l}
+\toprule
+\textbf{Dimension} & \textbf{Indicateur de privation} & \textbf{Poids} & \textbf{Variables EHCVM}\\
+\midrule
+Monétaire        & Consommation/tête $<$ 3~USD~PPA/jour ($\approx$ 236\,082 FCFA/an, PPP 2017 = 215{,}6) & $1/3$ & \texttt{pcexp}, \texttt{def\_spa}, \texttt{def\_temp}\\
+Éducation        & Au moins un enfant 6--14 ans non scolarisé              & $1/6$ & \texttt{age}, \texttt{scol}\\
+Éducation        & Aucun adulte ($\geq$15 ans) ayant achevé le primaire    & $1/6$ & \texttt{educ\_hi}\\
+Infrastructure   & Eau non améliorée dans au moins une saison (sèche ou pluies) & $1/9$ & \texttt{eauboi\_ss}, \texttt{eauboi\_sp}\\
+Infrastructure   & Assainissement défaillant (toilettes, eaux usées, excréments ou déchets) & $1/9$ & \texttt{toilet}, \texttt{eva\_eau}, \texttt{eva\_toi}, \texttt{ordure}\\
+Infrastructure   & Pas d'accès à l'électricité (réseau ou solaire)         & $1/9$ & \texttt{elec\_ur}, \texttt{elec\_ua}\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Identification et agrégation : la procédure d'Alkire--Foster}
+
+La méthode procède en deux étapes (\emph{dual cutoff}). \emph{Étape 1 — score de
+privation.} Pour chaque ménage~$i$, on construit un score continu de privation
+pondéré
+\begin{equation}
+c_i \;=\; \sum_{j=1}^{6} w_j\, d_{ij}, \qquad \sum_{j=1}^{6} w_j = 1,
+\label{eq:ci}
+\end{equation}
+qui prend ses valeurs entre $0$ (aucune privation) et $1$ (privation totale).
+Pour notre paramétrage, $c_i = \tfrac{1}{3}d_{\text{mon}} + \tfrac{1}{6}(d_{\text{enf}}
++ d_{\text{adu}}) + \tfrac{1}{9}(d_{\text{eau}} + d_{\text{san}} + d_{\text{ele}})$.
+
+\emph{Étape 2 — seuil de pauvreté multidim.} On fixe un \emph{poverty cutoff}
+$k\in(0,1]$. Le ménage est déclaré multidimensionnellement pauvre si $c_i\ge k$.
+On retient $k=1/3$, valeur standard de la MPM~: elle correspond à l'équivalent
+d'une dimension entière de privations cumulées. On définit alors le score
+\emph{censuré} $c_i(k) = c_i\,\mathbf{1}\{c_i\ge k\}$, qui « met à zéro » les
+ménages non pauvres.
+
+\emph{Étape 3 — agrégation.} On en déduit trois indices, calculés au niveau
+population avec des poids individuels (poids ménage $\times$ taille du ménage)~:
+\begin{itemize}
+\item $H = \tfrac{1}{n}\sum_i \mathbf{1}\{c_i\ge k\}$ : \emph{incidence}, part
+de la population multidim. pauvre ;
+\item $A = \big(\sum_{i:c_i\ge k} c_i\big)/(nH)$ : \emph{intensité} moyenne
+parmi les pauvres, soit la profondeur des privations cumulées ;
+\item $M_0 = H \times A = \tfrac{1}{n}\sum_i c_i(k)$ : \emph{Adjusted Headcount
+Ratio}, sensible à la fois à l'extension ($H$) et à la profondeur ($A$) de la
+pauvreté.
+\end{itemize}
+$M_0$ vérifie deux propriétés clés. \emph{Décomposabilité par sous-population}~:
+la moyenne pondérée des $M_0$ régionaux retombe sur le $M_0$ national, ce qui
+autorise les comparaisons spatiales. \emph{Décomposabilité par indicateur}~:
+la contribution de l'indicateur $j$ à $M_0$ s'écrit
+$\text{contrib}_j = w_j\,\bar{d}_j^{\,c}/M_0$, où
+$\bar{d}_j^{\,c} = \tfrac{1}{n}\sum_i d_{ij}\,\mathbf{1}\{c_i\ge k\}$ est le
+\emph{taux de privation censuré} (taux de privation calculé sur l'ensemble de
+la population, mais en n'imputant la privation qu'aux ménages pauvres).
+
+\subsection{Données et construction des indicateurs}
+
+L'EHCVM Sénégal 2018 couvre 7\,156 ménages et 66\,120 individus, représentatifs
+aux niveaux national et régional. Trois fichiers sont mobilisés et agrégés au
+niveau ménage. (a)~Le \emph{fichier individu} sert à construire les deux
+indicateurs d'éducation : on identifie d'abord les enfants âgés de $6$ à $14$ ans
+non scolarisés (\texttt{scol}=$0$), puis les adultes ($\ge 15$ ans) ayant achevé
+au moins le primaire (\texttt{educ\_hi}$\ge 2$) ; un \texttt{collapse} par
+\texttt{hhid} produit alors $d_{\text{enf}}=1$ s'il existe au moins un enfant
+non scolarisé, et $d_{\text{adu}}=1$ si aucun adulte n'a achevé le primaire.
+(b)~Le \emph{fichier ménage} fournit les trois indicateurs d'infrastructure ;
+la privation en eau est retenue dès qu'une saison (sèche \emph{ou} pluies)
+n'offre pas de source améliorée, et la privation en assainissement dès que l'un
+des quatre marqueurs JMP (toilettes, excréments, eaux usées, déchets) est
+défaillant. (c)~Le \emph{fichier welfare} contient la consommation par tête
+$\texttt{pcexp}$ ainsi que les déflateurs spatial et temporel ; on construit
+$y_i = \texttt{pcexp}_i/(\texttt{def\_spa}_i\cdot\texttt{def\_temp}_i)$ puis
+$d_{\text{mon},i}=\mathbf{1}\{y_i < z\}$ avec $z = 3\times 365 \times \text{PPP}_{2017}
+\approx 236\,082$~FCFA/an. Les indices sont enfin pondérés au niveau \emph{personne}
+(\texttt{hhweight}$\times$\texttt{hhsize}) afin de refléter la population
+résidente.
+
+
+\section{Résultats nationaux}
+
+\subsection{Indices agrégés}
+
+Au niveau national, près de 44\,\% de la population sénégalaise est pauvre au
+sens multidim. ($H=0{,}4435$). Parmi les pauvres, le score moyen de privation
+atteint 55{,}7\,\% du maximum théorique ($A=0{,}5572$), soit l'équivalent de
+plus d'une dimension et demie cumulée. Le \emph{Adjusted Headcount Ratio} en
+résulte : $M_0 = H\times A = 0{,}2471$ (Tableau~\ref{tab:nat}).
+
+\begin{table}[h!]
+\centering
+\caption{Indices nationaux MPM, EHCVM 2018.}
+\label{tab:nat}
+\small
+\begin{tabular}{l c c}
+\toprule
+\textbf{Indice} & \textbf{Valeur} & \textbf{Lecture} \\
+\midrule
+$H$ — incidence            & 0{,}4435 & 44{,}4\,\% \\
+$A$ — intensité            & 0{,}5572 & 55{,}7\,\% \\
+$M_0 = H\times A$          & 0{,}2471 & 24{,}7\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Décomposition par indicateur}
+
+La décomposition de $M_0$ (Tableau~\ref{tab:contrib}) montre que les privations
+éducatives — non-scolarisation des enfants (24{,}7\,\%) et faible niveau des
+adultes (16{,}2\,\%) — pèsent ensemble pour 40{,}9\,\% de l'indice. La privation
+en assainissement, définie de manière exigeante (un seul des quatre marqueurs
+JMP suffit à classer le ménage en privation), devient le deuxième contributeur
+individuel (19{,}7\,\%), juste devant la pauvreté monétaire (19{,}3\,\%).
+L'électricité et l'eau ferment le classement.
+
+\begin{table}[h!]
+\centering
+\caption{Contribution des indicateurs à $M_0$.}
+\label{tab:contrib}
+\small
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Indicateur} & \textbf{Poids} & \textbf{Taux censuré} & \textbf{\% de $M_0$}\\
+\midrule
+Éducation enfants     & $1/6$ & 0{,}3665 & 24{,}7\,\% \\
+Assainissement        & $1/9$ & 0{,}4382 & 19{,}7\,\% \\
+Monétaire             & $1/3$ & 0{,}1430 & 19{,}3\,\% \\
+Éducation adultes     & $1/6$ & 0{,}2401 & 16{,}2\,\% \\
+Électricité           & $1/9$ & 0{,}2485 & 11{,}2\,\% \\
+Eau                   & $1/9$ & 0{,}1985 & \phantom{0}8{,}9\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Décomposition spatiale}
+
+\subsection{Profil régional}
+
+Le Tableau~\ref{tab:reg} ordonne les 14 régions selon $M_0$ croissant. Le
+gradient est marqué : Dakar affiche un $M_0$ presque nul (0{,}033) tandis que
+les régions périphériques (Sédhiou, Kolda, Tambacounda, Kaffrine, Diourbel)
+dépassent toutes 0{,}40. Six régions concentrent à elles seules les valeurs
+les plus élevées et coïncident avec les zones les moins urbanisées et les plus
+éloignées des principaux pôles économiques.
+
+\begin{table}[h!]
+\centering
+\caption{Indices MPM par région, EHCVM 2018.}
+\label{tab:reg}
+\small
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Région} & $H$ & $A$ & $M_0$ \\
+\midrule
+Dakar        & 0{,}066 & 0{,}506 & 0{,}033 \\
+Thiès        & 0{,}301 & 0{,}548 & 0{,}165 \\
+Ziguinchor   & 0{,}412 & 0{,}551 & 0{,}227 \\
+Saint-Louis  & 0{,}449 & 0{,}536 & 0{,}241 \\
+Fatick       & 0{,}491 & 0{,}517 & 0{,}254 \\
+Kaolack      & 0{,}470 & 0{,}560 & 0{,}263 \\
+Louga        & 0{,}517 & 0{,}556 & 0{,}287 \\
+Matam        & 0{,}621 & 0{,}598 & 0{,}371 \\
+Kédougou     & 0{,}660 & 0{,}598 & 0{,}394 \\
+Diourbel     & 0{,}782 & 0{,}525 & 0{,}411 \\
+Kaffrine     & 0{,}697 & 0{,}590 & 0{,}411 \\
+Tambacounda  & 0{,}686 & 0{,}618 & 0{,}424 \\
+Kolda        & 0{,}771 & 0{,}565 & 0{,}436 \\
+Sédhiou      & 0{,}741 & 0{,}590 & 0{,}437 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fracture urbain--rural}
+
+Le contraste milieu urbain / rural est encore plus saillant. En milieu urbain,
+$H=16{,}5\,\%$ et $M_0=0{,}088$ ; en milieu rural, $H=68{,}8\,\%$ et
+$M_0=0{,}388$, soit un rapport supérieur à 4. La pauvreté multidim. est donc
+massivement rurale, alors même que la pauvreté monétaire (3 USD PPA/jour)
+n'identifie que 14{,}3\,\% de la population au niveau national.
+
+\subsection{Chevauchement avec la pauvreté monétaire}
+
+Croiser les deux mesures fait apparaître quatre groupes : 14{,}3\,\% de la
+population cumule les deux formes de pauvreté, 30{,}1\,\% sont pauvres
+uniquement au sens multidim., 55{,}7\,\% ne sont ni l'un ni l'autre, et aucun
+ménage n'est pauvre monétaire sans l'être également multidim. Ce résultat met
+en évidence le caractère complémentaire des deux approches : la MPM révèle des
+poches de privation que la mesure monétaire ne capte pas, en particulier dans
+les zones rurales mal dotées en services de base.
+
+\section{Conclusion}
+
+L'application de la MPM à l'EHCVM 2018 met en évidence une pauvreté
+multidim. élevée ($H=44\,\%$, $M_0=0{,}247$), fortement concentrée dans les
+régions périphériques et le milieu rural. Les principaux moteurs de $M_0$ sont
+les privations éducatives et les défaillances d'assainissement, devant la
+pauvreté monétaire stricte. Sur le plan des politiques publiques, ces résultats
+plaident pour une articulation entre transferts monétaires, investissements
+éducatifs (particulièrement dans le primaire et le premier cycle) et extension
+des services de base — eau, assainissement, électricité — avec un ciblage
+différencié selon les profils régionaux.
+
+\paragraph{Limites.} Le seuil monétaire de 3 USD PPA n'est pas le seuil
+national ; le caractère transversal de l'EHCVM ne permet pas de distinguer
+pauvreté chronique et transitoire ; et l'agrégation des indicateurs par poids
+fixes reste une convention.
+
+
+
+\end{document}
